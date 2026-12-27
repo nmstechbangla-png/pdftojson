@@ -38,6 +38,9 @@ app.add_middleware(
 
 BASE_DIR = Path(__file__).parent
 
+# Serve static assets (logo etc.)
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
 
 @app.get("/", response_class=HTMLResponse)
 async def index():

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voter List Converter | নির্বাচন কমিশন</title>
+  <title>Voter List Converter | NMS Tech Bangla</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,213 +26,236 @@
 
     body {
       font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
-      background: var(--bg);
+      background: #f0f2f8;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
     }
 
-    /* ---------- LOGIN (Contractbook-style) ---------- */
+    /* ========== LOGIN – exact Contractbook style ========== */
     #login-screen {
       min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #f8f9fc;
-    }
-
-    .login-left {
-      background: linear-gradient(160deg, #f0f4ff 0%, #eef2ff 40%, #f8fafc 100%);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 48px;
-      position: relative;
+      padding: 24px;
+      background: #e8ecf4;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 1080px;
+      min-height: 640px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 25px 80px rgba(15, 23, 42, 0.12);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
       overflow: hidden;
     }
 
-    .login-left .float {
+    /* LEFT – soft illustration area */
+    .login-left {
+      background: linear-gradient(165deg, #f5f7ff 0%, #eef1fb 50%, #f8f9fc 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      overflow: hidden;
+    }
+
+    /* floating cards */
+    .fc {
       position: absolute;
-      border-radius: 16px;
-      background: white;
-      box-shadow: 0 12px 40px rgba(37, 99, 235, 0.08);
-      border: 1px solid rgba(226, 232, 240, 0.8);
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08), 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid rgba(226,232,240,0.9);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #334155;
+      font-weight: 500;
+      z-index: 3;
     }
+    .fc .ico {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .fc1 { top: 11%; left: 8%; }
+    .fc2 { top: 14%; right: 9%; }
+    .fc3 { bottom: 16%; left: 10%; }
+    .fc4 { bottom: 13%; right: 11%; }
 
-    .float-1 {
-      width: 140px; height: 90px;
-      top: 12%; left: 10%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.6rem;
-    }
-    .float-2 {
-      width: 110px; height: 70px;
-      top: 18%; right: 12%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem;
-    }
-    .float-3 {
-      width: 90px; height: 90px;
-      bottom: 22%; left: 14%;
+    .ring {
+      position: absolute;
       border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem;
-      background: #ecfdf5;
-      border-color: #a7f3d0;
+      border: 1.5px solid rgba(99, 102, 241, 0.18);
+      z-index: 1;
     }
-    .float-4 {
-      width: 100px; height: 64px;
-      bottom: 18%; right: 16%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #2563eb;
-    }
+    .ring1 { width: 280px; height: 280px; top: 50%; left: 50%; transform: translate(-50%, -52%); }
+    .ring2 { width: 360px; height: 360px; top: 50%; left: 50%; transform: translate(-50%, -52%); border-color: rgba(99,102,241,0.1); }
 
-    .hero-device {
-      width: 320px;
-      height: 210px;
-      background: #1e293b;
-      border-radius: 16px;
-      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+    /* laptop mock */
+    .laptop {
       position: relative;
       z-index: 2;
-      overflow: hidden;
-      border: 6px solid #334155;
+      width: 300px;
     }
-
-    .hero-device::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    .laptop-screen {
+      background: #1e293b;
+      border-radius: 12px 12px 0 0;
+      padding: 8px 8px 0;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.28);
     }
-
-    .hero-screen {
-      position: absolute;
-      inset: 10px;
-      background: #f8fafc;
-      border-radius: 6px;
+    .laptop-bezel {
+      background: #f1f5f9;
+      border-radius: 6px 6px 0 0;
+      height: 175px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      gap: 8px;
+      gap: 7px;
+      overflow: hidden;
     }
-
-    .hero-bar {
-      height: 10px;
+    .lb-top {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .lb-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .lb-bar {
+      height: 8px;
       background: #e2e8f0;
-      border-radius: 4px;
-      width: 60%;
+      border-radius: 3px;
     }
-    .hero-bar.short { width: 40%; }
-    .hero-row {
+    .lb-bar.w60 { width: 60%; }
+    .lb-bar.w40 { width: 40%; }
+    .lb-bar.w80 { width: 80%; }
+    .lb-row {
       display: flex;
       gap: 6px;
     }
-    .hero-chip {
-      height: 22px;
+    .lb-chip {
+      height: 18px;
+      border-radius: 4px;
       flex: 1;
       background: #e0e7ff;
-      border-radius: 4px;
     }
-    .hero-chip.blue { background: #2563eb; }
-    .hero-chip.green { background: #10b981; }
-
-    .hero-caption {
-      margin-top: 28px;
-      text-align: center;
-      z-index: 2;
+    .lb-chip.blue { background: #2563eb; flex: 0.7; }
+    .lb-chip.green { background: #10b981; flex: 0.5; }
+    .laptop-base {
+      height: 12px;
+      background: #334155;
+      border-radius: 0 0 8px 8px;
       position: relative;
     }
-    .hero-caption h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
-    .hero-caption p {
-      color: #64748b;
-      font-size: 0.9rem;
-      max-width: 280px;
-      margin: 0 auto;
+    .laptop-base::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 6px;
+      background: #475569;
+      border-radius: 0 0 6px 6px;
     }
 
+    /* RIGHT – form */
     .login-right {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 40px;
-      background: white;
+      padding: 48px 52px;
+      background: #fff;
     }
 
     .login-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 340px;
     }
 
-    .login-logo {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 36px;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .brand img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .brand-text .name {
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    .brand-text .sub {
+      font-size: 0.72rem;
+      color: #0d9488;
+      font-weight: 600;
+      letter-spacing: 0.04em;
     }
 
-    .login-logo-icon {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 1.1rem;
-    }
-
-    .login-card h2 {
+    .login-card h1 {
       font-size: 1.85rem;
       font-weight: 700;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      color: #0f172a;
     }
-
-    .login-card .sub {
-      color: var(--muted);
-      margin-bottom: 32px;
-      font-size: 0.95rem;
+    .login-card .lead {
+      color: #64748b;
+      font-size: 0.92rem;
+      margin-bottom: 28px;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-
     .form-group label {
       display: block;
-      font-size: 0.875rem;
+      font-size: 0.82rem;
       font-weight: 500;
       margin-bottom: 6px;
-      color: #334155;
+      color: #475569;
     }
-
     .form-group input {
       width: 100%;
-      padding: 13px 14px;
-      border: 1.5px solid var(--border);
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
       border-radius: 10px;
       font-size: 0.95rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
       outline: none;
       background: #fafbfc;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      color: #0f172a;
     }
-
+    .form-group input::placeholder {
+      color: #94a3b8;
+    }
     .form-group input:focus {
-      border-color: var(--primary);
+      border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-      background: white;
+      background: #fff;
     }
 
     .btn {
@@ -247,47 +270,53 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      font-family: inherit;
     }
-
     .btn-primary {
       background: #2563eb;
-      color: white;
+      color: #fff;
       width: 100%;
-      margin-top: 6px;
+      margin-top: 8px;
     }
-
     .btn-primary:hover {
       background: #1d4ed8;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.28);
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(37,99,235,0.25);
     }
-
     .btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
     }
 
     .error-msg {
-      color: var(--danger);
-      font-size: 0.875rem;
+      color: #ef4444;
+      font-size: 0.85rem;
       margin-top: 14px;
       display: none;
       text-align: center;
     }
 
-    /* ---------- APP ---------- */
+    .login-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    /* ========== APP ========== */
     #app-screen {
       display: none;
       min-height: 100vh;
       flex-direction: column;
+      background: var(--bg);
     }
 
     header {
       background: white;
       border-bottom: 1px solid var(--border);
-      padding: 14px 32px;
+      padding: 12px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -301,18 +330,11 @@
       align-items: center;
       gap: 12px;
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
     }
-
-    .logo-icon {
-      width: 36px; height: 36px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 1.1rem;
+    .logo img {
+      height: 36px;
+      width: auto;
     }
 
     .user-area {
@@ -320,7 +342,6 @@
       align-items: center;
       gap: 16px;
     }
-
     .user-area span {
       font-size: 0.9rem;
       color: var(--muted);
@@ -332,8 +353,8 @@
       border: 1px solid var(--border);
       padding: 8px 14px;
       font-size: 0.85rem;
+      border-radius: 8px;
     }
-
     .btn-ghost:hover {
       background: #f8fafc;
       color: var(--text);
@@ -348,11 +369,10 @@
     }
 
     .page-title {
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 700;
       margin-bottom: 6px;
     }
-
     .page-sub {
       color: var(--muted);
       margin-bottom: 32px;
@@ -376,33 +396,25 @@
       cursor: pointer;
       background: #f8fafc;
     }
-
     .dropzone.dragover {
       border-color: var(--primary);
       background: #eff6ff;
     }
-
     .dropzone svg {
       width: 48px; height: 48px;
       color: #94a3b8;
       margin-bottom: 12px;
     }
-
     .dropzone h3 {
       font-size: 1.05rem;
       margin-bottom: 6px;
     }
-
     .dropzone p {
       color: var(--muted);
       font-size: 0.9rem;
     }
 
-    .file-list {
-      margin-top: 20px;
-      display: none;
-    }
-
+    .file-list { margin-top: 20px; display: none; }
     .file-item {
       display: flex;
       align-items: center;
@@ -413,36 +425,23 @@
       margin-bottom: 8px;
       font-size: 0.9rem;
     }
-
-    .file-item .name {
-      font-weight: 500;
-    }
-
-    .file-item .size {
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
+    .file-item .name { font-weight: 500; }
+    .file-item .size { color: var(--muted); font-size: 0.8rem; }
 
     .actions {
       display: flex;
       gap: 12px;
       margin-top: 24px;
     }
-
     .btn-secondary {
       background: white;
       color: var(--text);
       border: 1.5px solid var(--border);
+      border-radius: 10px;
     }
+    .btn-secondary:hover { background: #f8fafc; }
 
-    .btn-secondary:hover {
-      background: #f8fafc;
-    }
-
-    .results {
-      display: none;
-    }
-
+    .results { display: none; }
     .result-card {
       background: var(--card);
       border-radius: var(--radius);
@@ -451,17 +450,13 @@
       padding: 24px;
       margin-bottom: 16px;
     }
-
     .result-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 16px;
     }
-
-    .result-header h3 {
-      font-size: 1.05rem;
-    }
+    .result-header h3 { font-size: 1.05rem; }
 
     .stats {
       display: grid;
@@ -469,38 +464,30 @@
       gap: 12px;
       margin-bottom: 20px;
     }
-
     .stat {
       background: #f8fafc;
       border-radius: 10px;
       padding: 14px;
       text-align: center;
     }
-
     .stat .val {
       font-size: 1.3rem;
       font-weight: 700;
       color: var(--primary);
     }
-
     .stat .lbl {
       font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .progress-wrap {
-      display: none;
-      margin-top: 20px;
-    }
-
+    .progress-wrap { display: none; margin-top: 20px; }
     .progress-bar {
       height: 8px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
     }
-
     .progress-bar .fill {
       height: 100%;
       background: linear-gradient(90deg, #2563eb, #4f46e5);
@@ -508,7 +495,6 @@
       transition: width 0.3s;
       border-radius: 999px;
     }
-
     .progress-text {
       font-size: 0.85rem;
       color: var(--muted);
@@ -523,9 +509,11 @@
     }
 
     @media (max-width: 900px) {
-      #login-screen { grid-template-columns: 1fr; }
+      .login-shell { grid-template-columns: 1fr; min-height: auto; }
       .login-left { display: none; }
       .stats { grid-template-columns: repeat(2, 1fr); }
+      #login-screen { padding: 12px; }
+      .login-right { padding: 36px 28px; }
     }
   </style>
 </head>
@@ -533,57 +521,80 @@
 
   <!-- ========== LOGIN ========== -->
   <div id="login-screen">
-    <div class="login-left">
-      <div class="float float-1">📄</div>
-      <div class="float float-2">✅</div>
-      <div class="float float-3">🗳️</div>
-      <div class="float float-4">JSON</div>
+    <div class="login-shell">
+      <!-- LEFT -->
+      <div class="login-left">
+        <div class="ring ring1"></div>
+        <div class="ring ring2"></div>
 
-      <div class="hero-device">
-        <div class="hero-screen">
-          <div class="hero-bar"></div>
-          <div class="hero-bar short"></div>
-          <div class="hero-row" style="margin-top:8px">
-            <div class="hero-chip blue"></div>
-            <div class="hero-chip"></div>
-            <div class="hero-chip green"></div>
+        <div class="fc fc1">
+          <div class="ico" style="background:#ecfdf5;color:#059669">✓</div>
+          <span>Signed</span>
+        </div>
+        <div class="fc fc2">
+          <div class="ico" style="background:#eff6ff;color:#2563eb">📄</div>
+          <span>Voter List</span>
+        </div>
+        <div class="fc fc3">
+          <div class="ico" style="background:#f0fdf4;color:#16a34a">🗳️</div>
+          <span>Ready</span>
+        </div>
+        <div class="fc fc4">
+          <div class="ico" style="background:#eef2ff;color:#4f46e5">{ }</div>
+          <span>JSON</span>
+        </div>
+
+        <div class="laptop">
+          <div class="laptop-screen">
+            <div class="laptop-bezel">
+              <div class="lb-top">
+                <div class="lb-dot"></div>
+                <div class="lb-dot"></div>
+                <div class="lb-dot"></div>
+              </div>
+              <div class="lb-bar w60"></div>
+              <div class="lb-bar w40"></div>
+              <div class="lb-row" style="margin-top:6px">
+                <div class="lb-chip blue"></div>
+                <div class="lb-chip"></div>
+                <div class="lb-chip green"></div>
+              </div>
+              <div class="lb-row">
+                <div class="lb-chip"></div>
+                <div class="lb-chip"></div>
+              </div>
+              <div class="lb-bar w80" style="margin-top:auto"></div>
+            </div>
           </div>
-          <div class="hero-row">
-            <div class="hero-chip"></div>
-            <div class="hero-chip"></div>
-          </div>
-          <div class="hero-bar" style="margin-top:auto;width:80%"></div>
+          <div class="laptop-base"></div>
         </div>
       </div>
 
-      <div class="hero-caption">
-        <h2>PDF → JSON Converter</h2>
-        <p>চূড়ান্ত ভোটার তালিকা সহজে স্ট্রাকচার্ড ডেটায় রূপান্তর করুন</p>
-      </div>
-    </div>
+      <!-- RIGHT -->
+      <div class="login-right">
+        <div class="login-card">
+          <div class="brand">
+            <img src="/static/logo.png" alt="NMS Tech Bangla" />
+          </div>
 
-    <div class="login-right">
-      <div class="login-card">
-        <div class="login-logo">
-          <div class="login-logo-icon">🗳️</div>
-          <span>Voter List Converter</span>
+          <h1>Sign in</h1>
+          <p class="lead">অ্যাকাউন্টে প্রবেশ করতে লগইন করুন</p>
+
+          <form id="login-form" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input type="text" id="username" placeholder="Username" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-btn">Continue</button>
+            <p class="error-msg" id="login-error">ভুল ইউজারনেম বা পাসওয়ার্ড</p>
+          </form>
+
+          <p class="login-footer">Voter List Converter</p>
         </div>
-
-        <h2>Sign in</h2>
-        <p class="sub">অ্যাকাউন্টে প্রবেশ করতে লগইন করুন</p>
-
-        <form id="login-form" onsubmit="return handleLogin(event)">
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" placeholder="Username" autocomplete="username" required />
-          </div>
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
-          </div>
-          <button type="submit" class="btn btn-primary" id="login-btn">Continue</button>
-          <p class="error-msg" id="login-error">ভুল ইউজারনেম বা পাসওয়ার্ড</p>
-        </form>
       </div>
     </div>
   </div>
@@ -592,7 +603,7 @@
   <div id="app-screen">
     <header>
       <div class="logo">
-        <div class="logo-icon">🗳️</div>
+        <img src="/static/logo.png" alt="NMS Tech Bangla" />
         <span>Voter List Converter</span>
       </div>
       <div class="user-area">
@@ -634,7 +645,7 @@
     </main>
 
     <footer>
-      Bangladesh Election Commission Voter List Tool
+      NMS Tech Bangla • Voter List Converter
     </footer>
   </div>
 
@@ -662,7 +673,7 @@
     function logout() {
       sessionStorage.removeItem('vl_logged_in');
       document.getElementById('app-screen').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'grid';
+      document.getElementById('login-screen').style.display = 'flex';
       document.getElementById('password').value = '';
     }
 
@@ -788,7 +799,7 @@
       const resultsDiv = document.getElementById('results');
       resultsDiv.style.display = 'block';
 
-      resultsDiv.innerHTML = results.map((r, idx) => {
+      resultsDiv.innerHTML = results.map((r) => {
         if (!r.success) {
           return `
             <div class="result-card" style="border-color:#fecaca">
