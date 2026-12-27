@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voter List Converter | নির্বাচন কমিশন</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ---------- LOGIN ---------- */
+    #login-screen {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .login-left {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-left::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      border-radius: 50%;
+    }
+
+    .login-left h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-left p {
+      color: #94a3b8;
+      font-size: 1.05rem;
+      max-width: 380px;
+    }
+
+    .login-left .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(37,99,235,0.2);
+      color: #93c5fd;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+
+    .login-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: white;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-card h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .login-card .sub {
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .demo-hint {
+      margin-top: 24px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ---------- APP ---------- */
+    #app-screen {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-area span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    main {
+      flex: 1;
+      padding: 40px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .upload-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .dropzone svg {
+      width: 48px; height: 48px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .dropzone h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .file-list {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .file-item .name {
+      font-weight: 500;
+    }
+
+    .file-item .size {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    /* Results */
+    .results {
+      display: none;
+    }
+
+    .result-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .result-header h3 {
+      font-size: 1.05rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat .val {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      width: 0%;
+      transition: width 0.3s;
+      border-radius: 999px;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      #login-screen { grid-template-columns: 1fr; }
+      .login-left { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== LOGIN ========== -->
+  <div id="login-screen">
+    <div class="login-left">
+      <div class="badge">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z"/></svg>
+        Bangladesh Election Commission
+      </div>
+      <h1>Voter List<br>Converter</h1>
+      <p>চূড়ান্ত ভোটার তালিকা (ছবি ছাড়া) PDF থেকে স্ট্রাকচার্ড JSON-এ কনভার্ট করুন। যুক্তাক্ষর ও পুরোনো এনকোডিং সাপোর্টেড।</p>
+    </div>
+
+    <div class="login-right">
+      <div class="login-card">
+        <h2>Sign in</h2>
+        <p class="sub">অ্যাকাউন্টে প্রবেশ করতে লগইন করুন</p>
+
+        <form id="login-form" onsubmit="return handleLogin(event)">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="nmsadmin" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="login-btn">Continue</button>
+          <p class="error-msg" id="login-error">ভুল ইউজারনেম বা পাসওয়ার্ড</p>
+        </form>
+
+        <div class="demo-hint">
+          Demo → <strong>nmsadmin</strong> / <strong>password</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== APP ========== -->
+  <div id="app-screen">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">🗳️</div>
+        <span>Voter List Converter</span>
+      </div>
+      <div class="user-area">
+        <span>nmsadmin</span>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="page-title">PDF → JSON কনভার্টার</h1>
+      <p class="page-sub">এক বা একাধিক ভোটার তালিকা PDF আপলোড করুন। ফিক্সড ফরম্যাট (Form-1, ছবি ছাড়া) সাপোর্টেড।</p>
+
+      <div class="upload-card">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
+          </svg>
+          <h3>PDF এখানে ড্রপ করুন অথবা ক্লিক করুন</h3>
+          <p>একসাথে একাধিক ফাইল সাপোর্টেড • শুধুমাত্র .pdf</p>
+          <input type="file" id="file-input" accept=".pdf" multiple hidden onchange="handleFiles(this.files)" />
+        </div>
+
+        <div class="file-list" id="file-list"></div>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+          <p class="progress-text" id="progress-text">প্রসেস হচ্ছে…</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="convert-btn" disabled onclick="startConvert()">
+            Convert to JSON
+          </button>
+          <button class="btn btn-secondary" onclick="clearFiles()">Clear</button>
+        </div>
+      </div>
+
+      <div class="results" id="results"></div>
+    </main>
+
+    <footer>
+      Bangladesh Election Commission Voter List Tool • Demo UI
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Auth ----------
+    const VALID_USER = 'nmsadmin';
+    const VALID_PASS = 'password';
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+      const err = document.getElementById('login-error');
+
+      if (user === VALID_USER && pass === VALID_PASS) {
+        err.style.display = 'none';
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'flex';
+        sessionStorage.setItem('vl_logged_in', '1');
+      } else {
+        err.style.display = 'block';
+      }
+      return false;
+    }
+
+    function logout() {
+      sessionStorage.removeItem('vl_logged_in');
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'grid';
+      document.getElementById('password').value = '';
+    }
+
+    // Auto login if session
+    if (sessionStorage.getItem('vl_logged_in') === '1') {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+    }
+
+    // ---------- Files ----------
+    let selectedFiles = [];
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+      selectedFiles = Array.from(files).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+      renderFileList();
+      document.getElementById('convert-btn').disabled = selectedFiles.length === 0;
+    }
+
+    function renderFileList() {
+      const list = document.getElementById('file-list');
+      if (selectedFiles.length === 0) {
+        list.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      list.style.display = 'block';
+      list.innerHTML = selectedFiles.map((f, i) => `
+        <div class="file-item">
+          <div>
+            <div class="name">${f.name}</div>
+            <div class="size">${(f.size / 1024).toFixed(1)} KB</div>
+          </div>
+          <button class="btn btn-ghost" style="padding:4px 10px;font-size:0.8rem" onclick="removeFile(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeFile(idx) {
+      selectedFiles.splice(idx, 1);
+      renderFileList();
+      document.getElementById('convert-btn').disabled = selectedFiles.length === 0;
+    }
+
+    function clearFiles() {
+      selectedFiles = [];
+      document.getElementById('file-input').value = '';
+      renderFileList();
+      document.getElementById('convert-btn').disabled = true;
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('progress-wrap').style.display = 'none';
+    }
+
+    // ---------- Convert (Demo simulation) ----------
+    // Note: Real OCR conversion needs backend (Python). This is UI demo.
+    async function startConvert() {
+      if (selectedFiles.length === 0) return;
+
+      const btn = document.getElementById('convert-btn');
+      const progressWrap = document.getElementById('progress-wrap');
+      const fill = document.getElementById('progress-fill');
+      const text = document.getElementById('progress-text');
+      const results = document.getElementById('results');
+
+      btn.disabled = true;
+      progressWrap.style.display = 'block';
+      results.style.display = 'none';
+      results.innerHTML = '';
+      fill.style.width = '10%';
+      text.textContent = 'PDF আপলোড হচ্ছে ও OCR শুরু… (এতে কয়েক মিনিট লাগতে পারে)';
+
+      // Fake progress while waiting for server
+      let fake = 10;
+      const timer = setInterval(() => {
+        if (fake < 90) {
+          fake += Math.random() * 4;
+          fill.style.width = Math.min(fake, 90) + '%';
+        }
+      }, 800);
+
+      try {
+        const formData = new FormData();
+        selectedFiles.forEach(f => formData.append('files', f));
+        formData.append('dpi', '160');  // safe default for low-RAM
+
+        const resp = await fetch('/api/convert', {
+          method: 'POST',
+          body: formData
+        });
+
+        clearInterval(timer);
+        fill.style.width = '100%';
+
+        if (!resp.ok) {
+          const err = await resp.text();
+          throw new Error(err || 'Server error ' + resp.status);
+        }
+
+        const payload = await resp.json();
+        text.textContent = 'সম্পন্ন!';
+        results.style.display = 'block';
+
+        (payload.results || []).forEach(r => {
+          if (!r.success) {
+            results.innerHTML += `
+              <div class="result-card">
+                <div class="result-header">
+                  <h3>📄 ${r.filename}</h3>
+                </div>
+                <p style="color:var(--danger)">❌ Error: ${r.error || 'Unknown error'}</p>
+              </div>`;
+            return;
+          }
+
+          const data = r.data;
+          const meta = data.metadata || {};
+          const voters = data.voters || [];
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const dlName = r.filename.replace(/\.pdf$/i, '') + '.json';
+
+          results.innerHTML += `
+            <div class="result-card">
+              <div class="result-header">
+                <h3>📄 ${r.filename}</h3>
+                <a class="btn btn-primary" style="width:auto;padding:8px 16px;font-size:0.85rem;text-decoration:none"
+                   href="${url}" download="${dlName}">
+                  ⬇️ Download JSON
+                </a>
+              </div>
+              <div class="stats">
+                <div class="stat"><div class="val">${voters.length}</div><div class="lbl">Voters</div></div>
+                <div class="stat"><div class="val">${meta.ward || '—'}</div><div class="lbl">Ward</div></div>
+                <div class="stat"><div class="val">${meta.union || '—'}</div><div class="lbl">Union</div></div>
+                <div class="stat"><div class="val">${meta.district || '—'}</div><div class="lbl">District</div></div>
+              </div>
+              <p style="font-size:0.85rem;color:var(--muted);margin-top:8px">
+                ${meta.note || ''} • Gender: ${r.debug?.gender || '—'}
+              </p>
+            </div>`;
+        });
+      } catch (err) {
+        clearInterval(timer);
+        fill.style.width = '100%';
+        text.textContent = 'ত্রুটি ঘটেছে';
+        results.style.display = 'block';
+        results.innerHTML = `
+          <div class="result-card">
+            <p style="color:var(--danger)">❌ ${err.message || err}</p>
+            <p style="font-size:0.85rem;color:var(--muted);margin-top:8px">
+              সার্ভার চালু আছে কিনা চেক করুন। বড় PDF-এ বেশি সময় ও মেমোরি লাগে।
+            </p>
+          </div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
