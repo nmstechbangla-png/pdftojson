@@ -40,7 +40,8 @@ app.add_middleware(
 BASE_DIR = Path(__file__).parent
 
 # Serve static assets (logo etc.)
-app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+if (BASE_DIR / "static").is_dir():  # ফোল্ডার না থাকলেও সার্ভার চলবে
+    app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
