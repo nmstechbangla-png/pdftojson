@@ -16,11 +16,12 @@ from typing import List
 os.environ["TESSDATA_PREFIX"] = "/usr/share/tesseract-ocr/5/tessdata"
 
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from converter import process_pdf
+from merge import merge, db_bytes
 
 app = FastAPI(
     title="Voter List Converter",
@@ -108,6 +109,25 @@ async def convert_pdfs(
             })
 
     return JSONResponse(content={"results": results})
+
+
+@app.post("/api/export")
+def export_merged(payload: dict):
+    """সব ফাইলের ফলাফল মিলিয়ে একটি JSON বা .db ফেরত দেয়।"""
+    items = payload.get("items") or []
+    if not items:
+        raise HTTPException(status_code=400, detail="No data")
+    merged = merge(items)
+    if payload.get("format") == "db":
+        body, mime = db_bytes(merged), "application/octet-stream"
+    else:
+        body = json.dumps(merged, ensure_ascii=False, indent=2).encode("utf-8")
+        mime = "application/json"
+    info = merged["metadata"]
+    return Response(body, media_type=mime, headers={
+        "X-Total-Voters": str(info["total_voters"]),
+        "X-Duplicates": str(info["duplicates_removed"]),
+    })
 
 
 @app.get("/api/health")

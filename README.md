@@ -72,3 +72,14 @@ Response includes `debug.method`: `"text-layer"` or `"ocr"`.
 | UI | অপরিবর্তিত (`index.html` + login) |
 
 `server.py` / `index.html` একই API কন্ট্রাক্ট ব্যবহার করে — মূল পরিবর্তন `converter.py`-তে।
+
+## একত্রিত আউটপুট (JSON / .db)
+
+লগইনের পর টুল বেছে নিন, সব PDF একসাথে দিন, একটি `voters_merged.json` বা `voters_merged.db` পাবেন।
+
+কমান্ড লাইনে পুরো ফোল্ডার:
+
+```bash
+python merge.py pdf_folder        # JSON
+python merge.py pdf_folder --db   # SQLite
+```
