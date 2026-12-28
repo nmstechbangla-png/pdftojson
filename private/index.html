@@ -1,0 +1,14 @@
+<!doctype html><html lang="bn" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NMS Voter List Pro</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head>
+<body><nav><b><i data-lucide="vote"></i> NMS Voter List Pro</b><div><a href="#search">Search Engine</a><a href="#seats">Constituencies</a><a href="#api">API Docs</a><a href="#security">Security</a></div>
+<button id="theme" aria-label="Toggle light or dark"><i data-lucide="sun-moon"></i> Light / Dark</button><button id="logout" class="primary">Logout</button></nav>
+<header><h1>Fast, Accurate Voter Search at the Edge</h1></header>
+<main id="search" class="glass">
+<div class="row"><select id="div" aria-label="বিভাগ"></select><select id="dist" aria-label="জেলা"></select><select id="seat" aria-label="সংসদীয় আসন"></select><span id="badge" class="badge"></span></div>
+<div class="row"><input data-loc="upazila" placeholder="উপজেলা / থানা"><input data-loc="union_pourashava" placeholder="ইউনিয়ন / পৌরসভা / সিটি কর্পোরেশন"><input data-loc="ward" placeholder="ওয়ার্ড নং"><input data-loc="village_area" placeholder="গ্রাম / মহল্লা / ভোটার এলাকা"></div>
+<div id="tabs" class="row" role="tablist"></div>
+<form id="form"><div id="fields" class="row"></div><button class="primary"><i data-lucide="search"></i> খুঁজুন</button></form>
+<p id="status" role="status"></p><div id="results"></div><button id="more" hidden>আরও দেখুন</button></main>
+<section id="seats"><h3>Constituencies</h3><p id="count"></p></section>
+<section id="api"><h3>API Docs</h3><p><code>POST /api/login</code>, <code>GET /api/locations</code>, <code>POST /api/search</code> (seat, name, father_name, mother_name, dob, birth_year, voter_no, serial_no, offset), <code>POST /api/logout</code></p></section>
+<section id="security"><h3>Security</h3><p>Signed HTTP-only session cookie. Database tokens stay on the server.</p></section>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/app.js"></script></body></html>

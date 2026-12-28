@@ -1,0 +1,24 @@
+:root{--bg:#0A0A0C;--fg:#fff;--card:rgba(255,255,255,.05);--line:rgba(255,140,0,.28)}
+[data-theme=light]{--bg:#F8F9FA;--fg:#17171a;--card:rgba(255,255,255,.75)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,"Hind Siliguri","Noto Sans Bengali",sans-serif}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 4vw;background:var(--card);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav div{margin-inline:auto;display:flex;gap:18px;flex-wrap:wrap}a{color:inherit;text-decoration:none}a:hover{color:#FF8C00}
+svg{width:18px;height:18px;vertical-align:-3px}
+header{text-align:center;padding:72px 16px 56px;background:radial-gradient(ellipse at 50% 120%,#FF550099,#FF8C0022 40%,transparent 70%)}
+h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.15;max-width:16ch;margin:auto;font-weight:800}
+.glass{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 60px #FF550030;padding:24px}
+main,section{max-width:1040px;margin:0 auto 32px;width:92%}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}.row>input,.row>select{flex:1 1 200px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}option{color:#111}
+button{cursor:pointer;border-radius:99px}:focus-visible{outline:2px solid #FF8C00}
+.primary,[aria-selected=true]{background:linear-gradient(90deg,#FF5500,#FF8C00);color:#111;font-weight:600;box-shadow:0 0 18px #FF550066}
+.badge{padding:2px 12px;border-radius:99px;border:1px solid currentColor;color:#888}.badge.on{color:#1fae5b}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:14px}
+article{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}article h4{margin:0 0 6px;font-size:1.15rem}article p{margin:0}
+.gate{min-height:100vh;display:grid;place-items:center;background-image:radial-gradient(circle at 50% 100%,#FF550066,transparent 60%)}
+.gate form{display:grid;gap:12px;width:min(360px,92%);text-align:center}
+.buy{display:block;padding:10px;border-radius:99px;background:#1FAF54;color:#fff;font-weight:600}.buy:hover{color:#fff;filter:brightness(1.1)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.actions button{padding:6px 14px}
+#slip{display:none}
+@media print{@page{margin:8mm}body{background:#fff}body>:not(#slip){display:none!important}#slip{display:block;width:100%;max-width:130mm;margin:auto}}
