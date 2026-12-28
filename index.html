@@ -523,6 +523,42 @@
       #login-screen { padding: 12px; }
       .login-right { padding: 36px 28px; }
     }
+
+    /* ===== রাতের থিম ===== */
+    :root { color-scheme: dark; --bg:#06100d; --card:#0d1b17; --primary:#19c98b; --text:#eef7f3;
+      --muted:#93aba2; --border:#1e362e; --radius:22px; --shadow:0 24px 60px rgba(0,0,0,.45); }
+    body, #app-screen, #login-screen { background: radial-gradient(900px 480px at 50% -120px, rgba(25,201,139,.28), transparent 70%), var(--bg); color: var(--text); }
+    .login-shell, .login-right, .upload-card, .result-card, .tool, .stat, .file-item, .dropzone {
+      background: var(--card); color: var(--text); border-color: var(--border); }
+    .login-shell { border: 1px solid var(--border); border-radius: 30px; }
+    .login-left { background: radial-gradient(circle at 50% 100%, #0f6b4b, #0a1713 65%); }
+    .login-card h1, .brand-text .name, .form-group label { color: var(--text); }
+    .form-group input, .form-group input:focus { background: #07130f; border-color: var(--border); color: var(--text); }
+    .form-group input:focus { border-color: var(--primary); }
+    .brand img, .logo img { background: #fff; border-radius: 8px; padding: 3px 6px; }
+    header { top: 14px; width: min(960px, calc(100% - 24px)); margin: 14px auto 0; border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 10px; background: rgba(13,27,23,.82); backdrop-filter: blur(14px); gap: 8px; }
+    main { text-align: center; }
+    .page-title { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.25; }
+    .upload-card, .results { text-align: left; }
+    .dropzone { border-color: #2c5245; }
+    .dropzone:hover, .dropzone.dragover { background: #10261f; border-color: var(--primary); }
+    .btn { border-radius: 999px; }
+    .btn-primary, .btn-primary:hover { background: var(--primary); color: #032016; }
+    .btn-primary:hover { background: #35dea2; }
+    .btn-secondary, .btn-secondary:hover, .btn-ghost, .btn-ghost:hover { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .progress-bar { background: var(--border); }
+    .progress-bar .fill { background: var(--primary); }
+    .tools { max-width: 880px; grid-template-columns: 1fr 1fr; text-align: center; }
+    .tools .page-title, .tools > .btn, a.tool { grid-column: 1 / -1; }
+    .tools .page-title { margin: 24px 0; }
+    .tools > .btn { justify-self: center; }
+    button.tool { min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; }
+    button.tool { background: radial-gradient(circle at 85% 0%, rgba(25,201,139,.32), transparent 60%), var(--card); }
+    a.tool { background: linear-gradient(0deg, #0f6b4b, var(--card) 80%); text-align: center; }
+    a.tool span { color: var(--text); }
+    .btn:focus-visible, .tool:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    @media (max-width: 600px) { .tools { grid-template-columns: 1fr; } header .logo span { display: none; } main { padding: 32px 14px; } }
   </style>
 </head>
 <body>
@@ -620,12 +656,13 @@
   <!-- ========== APP ========== -->
   <div id="app-screen">
     <header>
+      <button class="btn btn-ghost" onclick="goBack()">← পেছনে</button>
       <div class="logo">
         <img src="/static/logo.png" alt="NMS Tech Bangla" />
         <span>Voter List Converter</span>
       </div>
       <div class="user-area">
-        <button class="btn btn-ghost" onclick="showTools()">সব টুল</button>
+        
         <button class="btn btn-ghost" onclick="logout()">Logout</button>
       </div>
     </header>
@@ -771,7 +808,14 @@
       document.getElementById('tool-title').textContent = 'PDF → ' + label;
       document.getElementById('convert-btn').textContent = 'সব মিলিয়ে একটি ' + label + ' বানান';
       show('app-screen');
+      history.pushState({ tool: f }, '');
     }
+    function goBack() { if (!busy) history.back(); }
+    window.addEventListener('popstate', () => {
+      if (sessionStorage.getItem('vl_logged_in') !== '1') return;
+      if (busy) { history.pushState({ tool: format }, ''); return; }
+      showTools();
+    });
 
     const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -806,7 +850,7 @@
       }
 
       const failHtml = failed.length
-        ? `<p style="color:#b91c1c;margin-top:12px"><b>${failed.length}টি ফাইল বাদ পড়েছে:</b><br>${failed.map(esc).join('<br>')}</p>` : '';
+        ? `<p style="color:#ffa4a4;margin-top:12px"><b>${failed.length}টি ফাইল বাদ পড়েছে:</b><br>${failed.map(esc).join('<br>')}</p>` : '';
       try {
         if (!items.length) throw new Error('কোনো ফাইল প্রসেস হয়নি');
         $('progress-fill').style.width = '100%';
