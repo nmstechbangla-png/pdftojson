@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from converter import process_pdf
-from merge import merge, db_bytes
+from merge import merge, db_bytes, sql_text
 
 app = FastAPI(
     title="Voter List Converter",
@@ -120,6 +120,8 @@ def export_merged(payload: dict):
     merged = merge(items)
     if payload.get("format") == "db":
         body, mime = db_bytes(merged), "application/octet-stream"
+    elif payload.get("format") == "sql":
+        body, mime = sql_text(merged).encode("utf-8"), "application/sql"
     else:
         body = json.dumps(merged, ensure_ascii=False, indent=2).encode("utf-8")
         mime = "application/json"

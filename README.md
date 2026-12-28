@@ -1,18 +1,86 @@
-# NMS Voter List Pro (NMS Tech Bangla)
+# Bangladesh Voter List Converter
 
-## Set up
-1. **Login:** edit the top of `config.js` (change the default password before going live).
-2. **D1:** `npx wrangler d1 create seat-001`, then import your data. A `.db` file must first be dumped to SQL:
-   `sqlite3 seat-001.db .dump > seat-001.sql` (remove the `BEGIN TRANSACTION;` and `COMMIT;` lines), then
-   `npx wrangler d1 execute seat-001 --remote --file=seat-001.sql`
-3. Paste the Database ID into that seat in `d1-config.js`.
-4. **Token:** Cloudflare dashboard → My Profile → API Tokens, with D1 permission. Set `CF_ACCOUNT_ID` and `CF_API_TOKEN` as environment variables (safer), or paste them in `d1-config.js`.
+বাংলাদেশ নির্বাচন কমিশনের চূড়ান্ত ভোটার তালিকা PDF → JSON কনভার্টার।
 
-Table: `voters(id, seat_no, division, district, upazila, union_pourashava, ward, village_area, center_name, serial_no, voter_no, name, father_name, mother_name, occupation, dob, address, gender, status)`
+## কিভাবে কাজ করে (voter-slip স্টাইল)
 
-## Run and deploy
-- Local (Node 20+): `npm start`, open http://localhost:3000
-- GitHub (keep the repo **private**): `git init && git add . && git commit -m "init" && git branch -M main && git remote add origin <repo-url> && git push -u origin main`
-- Vercel: import the repo, add `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `ADMIN_PASSWORD`, `SESSION_SECRET` (long random text), deploy.
+1. **প্রাথমিক পথ (দ্রুত ও সঠিক)**  
+   PDF-এর টেক্সট লেয়ার পড়া → পুরনো (non-Unicode) ফন্ট এনকোডিং নরমালাইজ (`GLYPH_MAP` + visual-order vowel reorder — একই লজিক যা voter-slip মেকারে আছে) → স্ট্রাকচার্ড পার্স → JSON।
 
-This build targets Vercel; Cloudflare Pages would need a Pages Functions adapter.
+2. **ফলব্যাক**  
+   টেক্সট লেয়ার খালি/স্ক্যানড হলে: pdf2image + Tesseract Bengali OCR → একই পার্সার।
+
+এতে বেশিরভাগ EC ভোটার তালিকা PDF সেকেন্ডে JSON হয়; OCR শুধু প্রয়োজনে চলে।
+
+## Features
+
+- Modern HTML frontend (login + drag-drop upload)
+- FastAPI backend
+- Legacy font encoding + যুক্তাক্ষর corrections (voter-slip থেকে পোর্ট)
+- Multi-PDF support
+- Standard JSON schema (`metadata` + `voters[]` with `status: "active"`)
+
+## Login
+
+- Username: `nmsadmin`
+- Password: `password`
+
+## Setup
+
+```bash
+# System packages (OCR fallback এর জন্য)
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-ben poppler-utils
+
+# Python
+cd voter_list_converter
+pip install -r requirements.txt
+
+export TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
+```
+
+## Run
+
+```bash
+cd voter_list_converter
+export TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
+python server.py
+```
+
+Open: **http://localhost:8080**
+
+CLI:
+
+```bash
+python converter.py path/to/list.pdf
+# force OCR:
+python converter.py path/to/list.pdf --ocr
+```
+
+## API
+
+`POST /api/convert` — multipart form, field `files` (one or more PDF), optional `dpi` (OCR fallback only).
+
+Response includes `debug.method`: `"text-layer"` or `"ocr"`.
+
+## Backend changes (summary)
+
+| আগে | এখন |
+|-----|-----|
+| সবসময় OCR (ধীর, RAM বেশি) | আগে টেক্সট লেয়ার + legacy normalizer |
+| voter-slip এর গ্লিফ/রিঅর্ডার নেই | `GLYPH_MAP`, `reorder_visual`, `parse_voter_lines` পোর্ট করা |
+| UI | অপরিবর্তিত (`index.html` + login) |
+
+`server.py` / `index.html` একই API কন্ট্রাক্ট ব্যবহার করে — মূল পরিবর্তন `converter.py`-তে।
+
+## একত্রিত আউটপুট (JSON / .db)
+
+লগইনের পর টুল বেছে নিন, সব PDF একসাথে দিন, একটি `voters_merged.json` বা `voters_merged.db` পাবেন।
+
+কমান্ড লাইনে পুরো ফোল্ডার:
+
+```bash
+python merge.py pdf_folder        # JSON
+python merge.py pdf_folder --db   # SQLite
+python merge.py pdf_folder --sql  # SQL
+```

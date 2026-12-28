@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """অনেকগুলো ভোটার তালিকা মিলিয়ে একটি JSON বা SQLite (.db) ফাইল।
 
-CLI:  python merge.py <pdf ফোল্ডার> [--db]
+CLI:  python merge.py <pdf ফোল্ডার> [--db | --sql]
 """
 import json
 import os
@@ -66,6 +66,35 @@ def write_db(merged, path):
         con.close()
 
 
+def sql_text(merged):
+    """MySQL/MariaDB ও SQLite দুটিতেই ইমপোর্ট করার মতো .sql"""
+    def q(v):
+        if isinstance(v, int):
+            return str(v)
+        return "'" + str(v).replace("\\", "/").replace("'", "''") + "'"
+
+    def table(name, cols, rows):
+        defs = ", ".join(
+            f"`{c}` " + ("INTEGER PRIMARY KEY" if c == "id" else
+                         "VARCHAR(255)" if c in ("voter_no", "name", "ward") else "TEXT")
+            for c in cols)
+        names = ", ".join(f"`{c}`" for c in cols)
+        out = [f"DROP TABLE IF EXISTS `{name}`;", f"CREATE TABLE `{name}` ({defs});"]
+        out += [f"INSERT INTO `{name}` ({names}) VALUES ({', '.join(map(q, r))});" for r in rows]
+        return out
+
+    cols = FIELDS + META + ["source_file"]
+    scols = ["filename", "total"] + META
+    lines = ["/*!40101 SET NAMES utf8mb4 */;", "BEGIN;"]
+    lines += table("voters", ["id"] + cols,
+                   [[i] + [v.get(c, "") for c in cols] for i, v in enumerate(merged["voters"], 1)])
+    lines += table("sources", scols,
+                   [[s[c] for c in scols] for s in merged["metadata"]["sources"]])
+    lines += [f"CREATE INDEX idx_{c} ON `voters` (`{c}`);" for c in ("voter_no", "name", "ward")]
+    lines.append("COMMIT;")
+    return "\n".join(lines) + "\n"
+
+
 def db_bytes(merged):
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
@@ -80,13 +109,14 @@ if __name__ == "__main__":
     from converter import process_pdf
 
     if len(sys.argv) < 2:
-        sys.exit("Usage: python merge.py <pdf_folder> [--db]")
+        sys.exit("Usage: python merge.py <pdf_folder> [--db | --sql]")
     items = []
-    for pdf in sorted(Path(sys.argv[1]).iterdir()):
-        if pdf.suffix.lower() != ".pdf":
+    root = Path(sys.argv[1])
+    for pdf in sorted(root.rglob("*")):
+        if not pdf.is_file() or pdf.suffix.lower() != ".pdf" or pdf.name.startswith("._"):
             continue
         try:
-            items.append({"filename": pdf.name, "data": process_pdf(str(pdf), dpi=180)})
+            items.append({"filename": pdf.relative_to(root).as_posix(), "data": process_pdf(str(pdf), dpi=180)})
             print("OK  ", pdf.name)
         except Exception as e:
             print("FAIL", pdf.name, e)
@@ -95,6 +125,8 @@ if __name__ == "__main__":
     merged = merge(items)
     if "--db" in sys.argv:
         write_db(merged, "voters_merged.db")
+    elif "--sql" in sys.argv:
+        Path("voters_merged.sql").write_text(sql_text(merged), encoding="utf-8")
     else:
         Path("voters_merged.json").write_text(
             json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
