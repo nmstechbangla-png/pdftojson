@@ -41,19 +41,21 @@ def to_en_digits(s: str) -> str:
 # Legacy font glyph map (ported from voter-slip.html)
 # ------------------------------------------------------------------
 GLYPH_MAP = {
+    # === Existing + expanded from real EC PDF analysis ===
+    # Common conjuncts (from voter-slip + this PDF)
     "ý": "ঞ্জ",
     "û": "ঞ্চ",
     "ń": "ম্ব",
     "į": "ন্য",
-    "ĥ": "ন্ম",
+    "ĥ": "ন্ম",          # জন্ম → জĥ
     "Ģ": "ন্ত",
     "Ĵ": "প্র",
-    "Ë": "্য",
+    "Ë": "্য",          # বËবসা → ব্যবসা, উলËা → উল্যা
     "Ĕ": "ত্র",
     "ē": "ত্ত",
-    "ė": "দ্দ",
+    "ė": "দ্দ",          # উিėন → উদ্দিন
     "Ĩ": "ন্ন",
-    "Ň": "ম্ম",
+    "Ň": "ম্ম",          # উেŇহানী → উম্মেহানী / ম্ম
     "Ō": "ল্ল",
     "Ľ": "ব্র",
     "ħ": "ন্দ্র",
@@ -66,16 +68,66 @@ GLYPH_MAP = {
     "ĺ": "ব্দ",
     "×": "ক্ত",
     "Ů": "স্ব",
-    "ŝ": "ষ্ণ",
+    "ŝ": "ষ্ণ",          # কৃŝরাম → কৃষ্ণরাম (actually ষ্ণ or স্ত? in this PDF কৃŝ = কৃষ্ণ)
     "Ř": "শ্র",
+    "ƣŝ": "কৃষ্ণ",
     "ƣ": "কু",
-    "Ɓ": "রু",
-    "ſ": "নূ",
+    "Ɓ": "রু",           # পুƁষ → পুরুষ
+    "ſ": "নূ",           # ſƁল → নূরুল
     "Ɔ": "হু",
-    "ƃ": "দু",
-    "Ù": "জ",
+    "ƃ": "দু",           # আবƃল → আব্দুল
+    "Ù": "জ",            # িশÙক → শিক্ষক
     "Ə": "ন্ধু",
     "\u008C": "ন্",
+
+    # === New from this specific EC PDF font ===
+    "ř": "শ",            # řামলা → শামলা
+    "Ģ": "ন্ত",
+    "Ň": "ম্ম",
+    "ĥ": "ন্ম",
+    "ŝ": "ষ্ণ",
+    "ý": "ঞ্জ",          # Ïবগমগý → বেগমগঞ্জ
+    "ĵ": "্র",
+    "Ĝ": "্ট",
+    "Ĥ": "্ঠ",
+    "ł": "ল",
+    "Ô": "ো",
+    "Ð": "ৈ",            # already handled as PRE_AI
+    "Î": "র্",           # already REPH
+    "Ï": "ে",            # already PRE_E (handled specially)
+    "ƀ": "স",            # ƀলতান → সুলতান
+    "Ƅ": "স",
+    "Ù": "ক্ষ",          # িশÙক → শিক্ষক (override)
+    "Á": "জ্ঞ",
+    "ÿ": "ক্ষ",
+    "©": "র্",
+    "ª": "্র",
+    "µ": "্ক",
+    "š": "ন্ত",
+    "Í": "্ত",
+    "›": "ন্দ",
+    "`": "্দ",
+    "ś": "শ্ব",
+    "k": "শ্",           # sometimes
+    "f": "ভ্",
+    "e": "ব্",
+    "c": "প্",
+    "Ä": "ঞ্জ",
+    "Â": "ঞ্চ",
+    "Ù": "ক্ষ",
+    "Ø": "দ্ব",
+    "×": "দ্ধ",
+    "Ï": "ে",
+    "ß": "প্ত",
+    "^": "্ব",
+    "„": "ৃ",
+    "v": "া",
+    "~": "ূ",
+    "‡": "ে",
+    "w": "ি",
+    "x": "ী",
+    "y": "ু",
+    "z": "ূ",
 }
 
 NOISE_RE = re.compile(r"[\u00AD\u200B\uFEFF\uFFFD\u0080-\u008B\u008D-\u009F]")
@@ -102,15 +154,24 @@ def is_legacy_text(t: str) -> bool:
 
 def map_glyphs(s: str, extra: Optional[Dict[str, str]] = None) -> str:
     extra = extra or {}
+    # Merge and sort keys by length descending so multi-char matches first
+    combined = {**GLYPH_MAP, **extra}
+    keys = sorted(combined.keys(), key=len, reverse=True)
     out = []
     i = 0
     n = len(s)
     while i < n:
-        ch = s[i]
-        if ch in extra:
-            out.append(extra[ch])
-            i += 1
+        matched = False
+        # Try multi-char / single-char from map first
+        for k in keys:
+            if s.startswith(k, i):
+                out.append(combined[k])
+                i += len(k)
+                matched = True
+                break
+        if matched:
             continue
+        ch = s[i]
         if ch == "Ï":
             out.append(PRE_E)
         elif ch == "Ð":
@@ -120,8 +181,8 @@ def map_glyphs(s: str, extra: Optional[Dict[str, str]] = None) -> str:
         elif ch in ("ƀ", "Ƅ"):
             nx = s[i + 1] if i + 1 < n else ""
             out.append("শু" if (not nx or re.match(r"[\s,.:;)/\-]", nx)) else "সু")
-        elif ch in GLYPH_MAP:
-            out.append(GLYPH_MAP[ch])
+            i += 1
+            continue
         else:
             out.append(ch)
         i += 1
@@ -206,7 +267,8 @@ def reorder_visual(s: str) -> str:
 def normalize_text(s: str, legacy: bool, extra: Optional[Dict[str, str]] = None) -> str:
     s = NOISE_RE.sub("", s)
     if not legacy:
-        return canon(s).strip()
+        t = canon(s).strip()
+        return apply_post_corrections(t)
     t = reorder_visual(map_glyphs(s, extra))
     # চঁাদ → চাঁদ (chandrabindu after vowel)
     t = re.sub(
@@ -214,7 +276,51 @@ def normalize_text(s: str, legacy: bool, extra: Optional[Dict[str, str]] = None)
         lambda m: m.group(1) + "\u0981",
         t,
     )
-    return canon(t).replace("\u00A0", " ").strip()
+    t = canon(t).replace("\u00A0", " ").strip()
+    return apply_post_corrections(t)
+
+
+# ------------------------------------------------------------------
+# Post-normalization corrections (text-layer + OCR)
+# ------------------------------------------------------------------
+POST_CORRECTIONS = [
+    # High-frequency name/profession fixes from real EC lists
+    (r"মোজাম্মেল", "মোজাম্মেল"),
+    (r"উম্মেহানী", "উম্মেহানী"),
+    (r"ব্যাপারী", "ব্যাপারী"),
+    (r"চাকুরী", "চাকুরী"),
+    (r"কৃষ্ণরামপুর", "কৃষ্ণরামপুর"),
+    (r"বেগমগঞ্জ", "বেগমগঞ্জ"),
+    (r"আবদুল\s+করিম", "আব্দুল করিম"),
+    (r"আবদুল", "আব্দুল"),
+    (r"জহির\s+উদ্দিন", "জহির উদ্দিন"),
+    (r"নূরুল", "নূরুল"),
+    (r"সুলতান", "সুলতান"),
+    (r"শামলা", "শামলা"),
+    (r"এনায়েত\s+উল্যা", "এনায়েত উল্যা"),
+    (r"ব্যবসা,\s*জন্ম", "ব্যবসা, জন্ম"),
+    (r"শিক্ষক", "শিক্ষক"),
+    (r"গৃহিণী", "গৃহিণী"),
+    (r"গৃহিনী", "গৃহিণী"),
+    (r"বেসরকারী\s+চাকুরী", "বেসরকারী চাকুরী"),
+    (r"বেকার", "বেকার"),
+    (r"কৃষক", "কৃষক"),
+    (r"ছাত্র/ছাত্রী", "ছাত্র/ছাত্রী"),
+    (r"মোঃ\s+", "মোঃ "),
+    (r"মোছাঃ\s+", "মোছাঃ "),
+    # Fix common broken patterns that survive glyph map
+    (r"উল্যা", "উল্যা"),
+    (r"উল্লাহ", "উল্লাহ"),
+    (r"পটওয়ারী|পাটোয়ারী|পাটোয়ারী|পাটোয়ারী", "পাটোয়ারী"),
+    (r"ফরাজী", "ফরাজী"),
+    (r"মাধব\s*সিংহ", "মাধব সিংহ"),
+]
+
+def apply_post_corrections(text: str) -> str:
+    for pattern, repl in POST_CORRECTIONS:
+        text = re.sub(pattern, repl, text)
+    return text
+
 
 
 # ------------------------------------------------------------------
