@@ -618,7 +618,7 @@
       <div class="login-right">
         <div class="login-card">
           <div class="brand">
-            <img src="/static/logo.png" alt="NMS Tech Bangla" />
+            <img src="/static/logo.png" alt="NMS Tech Bangla" onerror="this.outerHTML='<strong>NMS Tech Bangla</strong>'" />
           </div>
 
           <h1>Sign in</h1>
@@ -659,7 +659,7 @@
     <header>
       <button class="btn btn-ghost" onclick="goBack()">← পেছনে</button>
       <div class="logo">
-        <img src="/static/logo.png" alt="NMS Tech Bangla" />
+        <img src="/static/logo.png" alt="NMS Tech Bangla" onerror="this.outerHTML='<strong>NMS Tech Bangla</strong>'" />
         <span>Voter List Converter</span>
       </div>
       <div class="user-area">
@@ -743,6 +743,7 @@
     }
 
     let selectedFiles = [];
+    let done = false, lastUrl = null;
 
     const dropzone = document.getElementById('dropzone');
     dropzone.addEventListener('dragover', e => {
@@ -760,6 +761,9 @@
 
     // নতুন বাছাই আগের তালিকার সাথে যোগ হয়; শুধু PDF রাখা হয়
     function handleFiles(files) {
+      if (busy) return;
+      files = Array.from(files);
+      if (done) clearFiles();
       const seen = new Set(selectedFiles.map(f => pathOf(f) + '|' + f.size));
       let skipped = 0;
       for (const f of files) {
@@ -830,7 +834,12 @@
     }
 
     function clearFiles() {
+      if (busy) return;
+      done = false;
+      if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
       selectedFiles = [];
+      document.getElementById('folder-input').value = '';
+      document.getElementById('progress-fill').style.width = '0';
       document.getElementById('file-count').textContent = '';
       document.getElementById('file-input').value = '';
       renderFileList();
@@ -865,6 +874,96 @@
     });
 
     const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+    const META = ['ward', 'union', 'upazila', 'district'];
+    const FIELDS = ['serial', 'gender', 'name', 'voter_no', 'father', 'mother', 'profession', 'date_of_birth', 'address', 'status'];
+    const COLS = [...FIELDS, ...META, 'source_file'];
+    const SCOLS = ['filename', 'total', ...META];
+
+    function mergeItems(items) {
+      const voters = [], sources = [], seen = new Set();
+      let duplicates = 0;
+      for (const item of items) {
+        const meta = item.data.metadata || {};
+        let added = 0;
+        for (const v of item.data.voters) {
+          const no = String(v.voter_no || '').replace(/[০-৯]/g, d => d.charCodeAt(0) - 0x9E6);
+          if (no) {
+            const key = no + '|' + (v.name || '');
+            if (seen.has(key)) { duplicates++; continue; }
+            seen.add(key);
+          }
+          const row = {};
+          for (const f of FIELDS) row[f] = v[f] ?? '';
+          for (const k of META) row[k] = meta[k] || '';
+          row.source_file = item.filename;
+          voters.push(row);
+          added++;
+        }
+        const s = { filename: item.filename, total: added };
+        for (const k of META) s[k] = meta[k] || '';
+        sources.push(s);
+      }
+      const top = {};
+      for (const k of META) top[k] = [...new Set(sources.map(s => s[k]).filter(Boolean))].join(', ');
+      Object.assign(top, { total_voters: voters.length, total_files: sources.length, duplicates_removed: duplicates, sources });
+      return { metadata: top, voters };
+    }
+
+    const columnDefs = cols => cols.map(c => `\`${c}\` ` + (c === 'id' ? 'INTEGER PRIMARY KEY' : ['voter_no', 'name', 'ward'].includes(c) ? 'VARCHAR(255)' : 'TEXT')).join(', ');
+    const INDEXES = ['voter_no', 'name', 'ward'].map(c => `CREATE INDEX idx_${c} ON \`voters\` (\`${c}\`);`);
+
+    async function buildFile(merged, fmt) {
+      const { voters, metadata } = merged;
+      if (fmt === 'json') {
+        // টুকরো করে বানানো হয়, যাতে লাখো ভোটারেও মেমরি ত্রুটি না হয়
+        const parts = ['{"metadata":', JSON.stringify(metadata), ',"voters":['];
+        voters.forEach((v, i) => parts.push((i ? ',\n' : '\n') + JSON.stringify(v)));
+        parts.push('\n]}');
+        return new Blob(parts, { type: 'application/json' });
+      }
+      const tables = [
+        ['voters', ['id', ...COLS], voters.map((v, i) => [i + 1, ...COLS.map(c => v[c])])],
+        ['sources', SCOLS, metadata.sources.map(s => SCOLS.map(c => s[c]))]
+      ];
+      if (fmt === 'sql') {
+        const q = v => typeof v === 'number' ? v : "'" + String(v).replace(/\\/g, '/').replace(/'/g, "''") + "'";
+        const parts = ['/*!40101 SET NAMES utf8mb4 */;\nBEGIN;\n'];
+        for (const [t, cols, rows] of tables) {
+          parts.push(`DROP TABLE IF EXISTS \`${t}\`;\nCREATE TABLE \`${t}\` (${columnDefs(cols)});\n`);
+          const names = cols.map(c => `\`${c}\``).join(', ');
+          for (const r of rows) parts.push(`INSERT INTO \`${t}\` (${names}) VALUES (${r.map(q).join(', ')});\n`);
+        }
+        parts.push(INDEXES.join('\n') + '\nCOMMIT;\n');
+        return new Blob(parts, { type: 'application/sql' });
+      }
+      const SQL = await loadSqlJs();
+      const db = new SQL.Database();
+      db.run('BEGIN');
+      for (const [t, cols, rows] of tables) {
+        db.run(`CREATE TABLE \`${t}\` (${columnDefs(cols)})`);
+        const st = db.prepare(`INSERT INTO \`${t}\` VALUES (${cols.map(() => '?').join(',')})`);
+        for (const r of rows) st.run(r);
+        st.free();
+      }
+      INDEXES.forEach(s => db.run(s));
+      db.run('COMMIT');
+      const bytes = db.export();
+      db.close();
+      return new Blob([bytes], { type: 'application/octet-stream' });
+    }
+
+    async function loadSqlJs() {
+      const base = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
+      if (!window.initSqlJs) await new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = base + 'sql-wasm.js';
+        s.onload = ok;
+        s.onerror = () => { s.remove(); no(new Error('.db বানাতে ইন্টারনেট সংযোগ দরকার')); };
+        document.head.appendChild(s);
+      });
+      return window.initSqlJs({ locateFile: f => base + f });
+    }
 
     async function startConvert() {
       if (!selectedFiles.length || busy) return;
@@ -902,18 +1001,15 @@
         if (!items.length) throw new Error('কোনো ফাইল প্রসেস হয়নি');
         $('progress-fill').style.width = '100%';
         $('progress-text').textContent = 'সব ফাইল একসাথে করা হচ্ছে…';
-        const res = await fetch('/api/export', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ format, items })
-        });
-        if (!res.ok) throw new Error('Server error ' + res.status);
-        const url = URL.createObjectURL(await res.blob());
+        const merged = mergeItems(items);
+        const url = lastUrl = URL.createObjectURL(await buildFile(merged, format));
+        done = true;
         const name = 'voters_merged.' + format;
         box.innerHTML = `<div class="result-card">
-          <h3>${items.length}টি PDF থেকে ${esc(res.headers.get('X-Total-Voters'))} জন ভোটার</h3>
-          <p>ডুপ্লিকেট বাদ: ${esc(res.headers.get('X-Duplicates'))}</p>${failHtml}
-          <a class="btn btn-primary" style="text-decoration:none" href="${url}" download="${name}">${name} ডাউনলোড করুন</a></div>`;
+          <h3>${items.length}টি PDF থেকে ${merged.metadata.total_voters} জন ভোটার</h3>
+          <p>ডুপ্লিকেট বাদ: ${merged.metadata.duplicates_removed}</p>${failHtml}
+          <a class="btn btn-primary" style="text-decoration:none" href="${url}" download="${name}">${name} ডাউনলোড করুন</a>
+          <button class="btn btn-secondary" onclick="clearFiles()">নতুন কাজ শুরু করুন</button></div>`;
       } catch (e) {
         box.innerHTML = `<div class="result-card"><h3>${esc(e.message)}</h3>${failHtml}</div>`;
       }

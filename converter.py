@@ -229,7 +229,7 @@ RE_DOB_IN = re.compile(r"^(.*?)\s*[,，]?\s*জন্ম\s*তারিখ\s*[:�
 RE_ADDR = re.compile(r"^ঠিকানা\s*[:ঃ]\s*(.*)$")
 RE_NOISE = re.compile(
     r"(চূড়ান্ত ভোটার তালিকা|^জেলা\s*[:ঃ]|উপজেলা|অঞ্চল\s*[:ঃ]|ডাকঘর|পোস্টকোড|"
-    r"ভোটার এলাকার (নাম|কোড|নম্বর)|ওয়ার্ড নম্বর|রেজিস্ট্রেশন|ফরম|^পুরুষ$|^মহিলা$|"
+    r"ভোটার এলাকার (নাম|কোড|নম্বর)|ওয়ার্ড নম্বর|রেজিস্ট্রেশন|ফরম|^পুরুষ$|^মহিলা$|^হিজড়া$|"
     r"ছবি ছাড়া|^[০-৯0-9]+$)"
 )
 HDR_RE = re.compile(
@@ -274,7 +274,7 @@ def parse_header_line(line: str, meta: Dict) -> None:
     m = re.match(r"^ভোটার এলাকার নম্বর\s+([০-৯0-9]+)", line)
     if m and not meta.get("areaNo"):
         meta["areaNo"] = m.group(1)
-    m = re.search(r"মোট\s*(পুরুষ|মহিলা|নারী)\s*ভোটার\s*সংখ্যা\s*([০-৯0-9]+)", line)
+    m = re.search(r"মোট\s*(পুরুষ|মহিলা|নারী|হিজড়া|হিজড়া)\s*ভোটার\s*সংখ্যা\s*([০-৯0-9]+)", line)
     if m:
         meta["expected"] = int(to_en_digits(m.group(2)))
         meta["gender"] = m.group(1)
@@ -463,7 +463,7 @@ def try_text_layer(pdf_source: str, extra: Optional[Dict[str, str]] = None) -> O
             parsed = parse_voter_lines(more, extra)
             if len(parsed["voters"]) >= 3:
                 return parsed
-    return None if len(parsed["voters"]) < 3 else parsed
+    return parsed if parsed["voters"] else None  # হিজড়া তালিকায় ১-২ জনও থাকে
 
 
 # ------------------------------------------------------------------
@@ -612,7 +612,9 @@ def process_pdf(
 
         meta = parsed.get("meta") or {}
         gender = meta.get("gender") or "পুরুষ"
-        if gender in ("নারী", "মহিলা"):
+        if "hijra" in (filename or "").lower() or gender.startswith("হিজ"):
+            gender = "হিজড়া"
+        elif gender in ("নারী", "মহিলা"):
             gender = "মহিলা"
         else:
             gender = "পুরুষ"
