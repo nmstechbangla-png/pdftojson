@@ -549,7 +549,7 @@
     .btn-secondary, .btn-secondary:hover, .btn-ghost, .btn-ghost:hover { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .progress-bar { background: var(--border); }
     .progress-bar .fill { background: var(--primary); }
-    .tools { max-width: 880px; grid-template-columns: repeat(3, 1fr); text-align: center; }
+    .tools { max-width: 880px; grid-template-columns: 1fr 1fr; text-align: center; }
     .tools .page-title, .tools > .btn, a.tool { grid-column: 1 / -1; }
     .tools .page-title { margin: 24px 0; }
     .tools > .btn { justify-self: center; }
@@ -557,6 +557,9 @@
     button.tool { background: radial-gradient(circle at 85% 0%, rgba(25,201,139,.32), transparent 60%), var(--card); }
     a.tool { background: linear-gradient(0deg, #0f6b4b, var(--card) 80%); text-align: center; }
     a.tool span { color: var(--text); }
+    a.tool.enc { grid-column: auto; min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end;
+      background: radial-gradient(circle at 85% 0%, rgba(25,201,139,.32), transparent 60%), var(--card); }
+    @media (max-width: 700px) { a.tool.enc { grid-column: 1 / -1; } }
     .btn:focus-visible, .tool:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     @media (max-width: 700px) { .tools { grid-template-columns: 1fr; } header .logo span { display: none; } main { padding: 32px 14px; } }
   </style>
@@ -649,6 +652,7 @@
       <button class="tool" onclick="openTool('json')"><strong>PDF → JSON</strong><span>সব PDF মিলিয়ে একটি .json ফাইল</span></button>
       <button class="tool" onclick="openTool('db')"><strong>PDF → .db</strong><span>সব PDF মিলিয়ে একটি SQLite ডাটাবেস</span></button>
       <button class="tool" onclick="openTool('sql')"><strong>Download .sql</strong><span>সব PDF মিলিয়ে একটি .sql ফাইল</span></button>
+      <a class="tool enc" href="/encrypt"><strong>ডাটা এনক্রিপ্ট</strong><span>ভোটার JSON এনক্রিপ্ট করুন</span></a>
       <a class="tool" href="https://nmstechbangla.vercel.app" target="_blank" rel="noopener"><strong>এক্সপ্লোর করুন</strong><span>nmstechbangla.vercel.app</span></a>
       <button class="btn btn-ghost" onclick="logout()">Logout</button>
     </div>

@@ -133,6 +133,11 @@ def export_merged(payload: dict):
     })
 
 
+@app.get("/encrypt", response_class=HTMLResponse)
+async def encrypt_tool():
+    return HTMLResponse(content=(BASE_DIR / "encrypt.html").read_text(encoding="utf-8"))
+
+
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "tessdata": os.environ.get("TESSDATA_PREFIX")}
